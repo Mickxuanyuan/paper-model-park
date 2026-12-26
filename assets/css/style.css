@@ -1,0 +1,140 @@
+/* 和磁力片乐园、折纸乐园同一套设计语言。字体 DynaPuff、Rubik（SIL OFL 1.1） */
+@font-face{font-family:DynaPuff;font-weight:600 700;font-display:swap;src:url(../fonts/dynapuff-latin.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:400 700;font-display:swap;src:url(../fonts/rubik-latin.woff2) format("woff2")}
+:root{--canvas:#fff8f5;--paper:#fff;--low:#fff1e9;--mid:#ffeadd;--ink:#241911;--soft:#56423c;--primary:#983b1e;--primary2:#b85233;--plum:#603c85;--shadow:0 8px 24px -6px #24191114,0 1px 3px #2419110f;--small:0 1px 4px #24191114;--body:Rubik,"PingFang SC","Hiragino Sans","Microsoft YaHei",system-ui,sans-serif;--fun:DynaPuff,var(--body)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--canvas);font:400 16px/1.55 var(--body)}
+h1,h2,h3,p,ul{margin:0}
+h1,h2{font-family:var(--fun);line-height:1.25}
+h1{font-size:clamp(28px,3.6vw,42px);margin-top:32px;text-wrap:balance}
+h3{font-size:15px;margin-top:20px}
+button,input{font:inherit;color:inherit}
+button{border:0;background:var(--low);min-height:44px;padding:8px 20px;border-radius:99px;font-weight:600;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--primary);color:#fff}
+@media(hover:hover){button:not(:disabled):hover{background:var(--mid)}.primary:not(:disabled):hover{background:var(--primary2)}}
+:focus-visible{outline:4px solid #983b1e66;outline-offset:2px}
+.wrap{width:min(1232px,100% - 48px);margin-inline:auto}
+.lead{color:var(--soft);margin-top:6px}
+header{position:sticky;top:0;z-index:5;background:#ffffffeb;backdrop-filter:blur(6px);box-shadow:var(--small)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px}
+.brand{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.brand b{display:block;font:700 20px/1.1 var(--fun)}
+.brand small{color:var(--primary);font-size:12px;font-weight:500}
+#notice{background:#fff5d6;border-radius:16px;padding:12px 16px;margin-top:16px}
+
+/* 目录 */
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#search input{width:min(300px,44vw);min-height:44px;border:0;border-radius:99px;background:var(--low);padding:8px 20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:99px;background:var(--low);color:inherit;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.big{min-height:54px;font-size:17px;padding:10px 26px}
+.filters{display:grid;gap:10px;margin-top:20px}
+.filters .row,#tags,#sheets,#levels{display:flex;flex-wrap:wrap;gap:8px}
+.filters .row{gap:10px 24px}
+.filters button{background:var(--paper);box-shadow:var(--small);padding:8px 16px}
+.filters .row button{font-weight:500;font-size:14px}
+.filters button.on,#tabs button.on{background:var(--primary);color:#fff}
+#found{margin:16px 0 10px;color:var(--soft);font-size:14px}
+#kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-bottom:48px}
+#kits a{display:block;background:var(--paper);border-radius:24px;box-shadow:var(--shadow);padding:10px 10px 14px;color:inherit;text-decoration:none}
+#kits .pic{display:block;aspect-ratio:6/5;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#dceeff,#e9e2ff)}
+#kits a:nth-child(3n+2) .pic{background:linear-gradient(135deg,#ffeadb,#ffe1ea)}
+#kits a:nth-child(3n) .pic{background:linear-gradient(135deg,#e0f6e9,#fff4d4)}
+#kits img{display:block;width:100%;height:100%;object-fit:contain}
+#kits b{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin:10px 6px 0}
+#kits i{font-style:normal;font-size:12px;font-weight:600;color:var(--primary);background:var(--mid);border-radius:99px;padding:2px 10px;white-space:nowrap}
+#kits small{display:block;margin:2px 6px 0;font-size:13px;line-height:1.45;color:var(--soft)}
+@media(hover:hover){#kits a:hover{box-shadow:0 0 0 3px var(--primary),var(--shadow)}}
+
+/* 作品页 */
+.top{display:flex;align-items:center;gap:18px;margin-top:22px}
+.top h1,.top .lead{margin:0}
+#tabs{display:flex;gap:10px;margin:18px 0}
+#tabs button{background:var(--paper);box-shadow:var(--small);min-height:50px;font-size:16px}
+#tabs i{font-style:normal;margin-inline-end:8px;opacity:.7}
+#lesson,#paper{margin-bottom:48px}
+
+/* 3D 演示和步骤 */
+#lesson{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px}
+.view,.card,#paper{background:var(--paper);border-radius:28px;box-shadow:var(--shadow)}
+.view{padding:14px;display:flex;flex-direction:column}
+.scene{flex:1;min-height:440px;position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#dceeff,#e9e2ff)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.bar{display:flex;align-items:center;gap:12px;padding-top:12px}
+#seek{flex:1;min-width:60px;height:44px;accent-color:var(--primary)}
+#play{min-width:84px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--primary)}
+.card{padding:22px;display:flex;flex-direction:column;gap:12px}
+#count{align-self:start;background:var(--mid);color:var(--primary);font-weight:600;font-size:14px;border-radius:99px;padding:4px 14px}
+.card h2{font-size:26px}
+#stepText{font-size:17px}
+#glue{background:#f3e8ff;color:var(--plum);border-radius:16px;padding:10px 14px;font-size:14px}
+#nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#nums button{min-width:44px;padding:0;background:#fff;color:var(--plum)}
+#nums button.on{background:#7c3aed;color:#fff}
+.note{border-radius:16px;padding:10px 14px;font-size:15px}
+.note b{display:block;font-size:13px}
+.ok{background:#e3f9ee}.ok b{color:#17603f}
+.tip{background:#fff5d6}.tip b{color:#6a4a00}
+.nav{display:flex;gap:10px;margin-top:auto}
+.nav button{flex:1;white-space:nowrap}
+#rail{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;position:relative}
+#rail button{flex:1 0 auto;background:var(--paper);box-shadow:var(--small);font-size:14px;font-weight:500;white-space:nowrap}
+#rail i{font-style:normal;font-weight:700;color:var(--primary);margin-inline-end:6px}
+#rail .on{background:var(--mid);box-shadow:inset 0 0 0 2px var(--primary)}
+
+#where{font-size:14px;color:var(--soft)}
+
+/* 图纸 */
+#paper{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:28px;padding:24px}
+#net{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+#net figure{margin:0;background:#efe9f8;border-radius:20px;padding:14px}
+#net svg{display:block;width:100%;height:auto;max-width:640px;margin:auto;box-shadow:var(--shadow)}
+#net figcaption{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px 4px 0}
+#net figcaption b{font:700 19px/1.2 var(--fun)}
+#net ul{grid-column:1/-1;list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#net li{background:#fff;border-radius:99px;padding:3px 12px 3px 5px;font-size:14px;display:flex;align-items:center;gap:6px}
+#net li i{width:18px;height:18px;border-radius:50%;border:2px solid #24191122}
+#net li small{color:var(--soft)}
+.tab{cursor:pointer}
+#net .tab:hover{fill:#f3e8ff}
+#net .tab.on{fill:#d9c2ff}
+#net text,#net .hot,#net g{pointer-events:none}
+.side h2{font-size:22px;margin-top:22px}
+.side>p{color:var(--soft);font-size:15px;margin-top:4px}
+#hotText{background:#f3e8ff;color:var(--plum);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.need{display:flex;align-items:center;gap:14px;background:#e3f9ee;border-radius:20px;padding:14px 18px;margin-bottom:12px}
+.need b{font:700 30px/1.1 var(--fun);color:#17603f;white-space:nowrap}
+.need span{font-size:14px;line-height:1.45}
+#print{width:100%}
+.how{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:6px;font-size:15px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mode button{border-radius:16px;border:3px solid transparent;padding:8px 10px;font-weight:400}
+.mode .on{border-color:var(--primary);background:var(--mid)}
+.mode b,.mode small{display:block}
+.mode small{font-size:13px;color:var(--soft)}
+.go{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:18px;flex-wrap:wrap;color:var(--soft)}
+#swatches{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 12px}
+#swatches label{display:grid;justify-items:center;gap:2px;font-size:13px;cursor:pointer}
+#swatches input{width:46px;height:46px;padding:0;border:0;background:none;cursor:pointer}
+#swatches input::-webkit-color-swatch-wrapper{padding:2px}
+#swatches input::-webkit-color-swatch{border-radius:50%;border:2px solid #24191122}
+.legend{list-style:none;padding:0;display:grid;gap:4px;margin-top:6px;font-size:15px}
+.legend li{display:flex;align-items:center;gap:10px}
+.legend svg{width:44px}
+#printSheet{display:none}
+
+@media(max-width:940px){#lesson,#paper{grid-template-columns:minmax(0,1fr)}.scene{min-height:min(52vh,420px)}#paper{padding:16px}}
+@media(max-width:640px){.wrap{width:calc(100% - 28px)}#kits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#kits a{padding:8px 8px 12px;border-radius:20px}#kits b{font-size:16px;flex-wrap:wrap;gap:2px}h1{margin-top:20px}.top{flex-wrap:wrap;gap:10px;margin-top:14px}.filters,.filters .row{display:grid;grid-template-columns:minmax(0,1fr)}#tags,#sheets,#levels{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:3px 14px 6px;scrollbar-width:none}.filters button{flex:none}.brand b{font-size:15px;white-space:nowrap}.brand img{width:36px;height:36px}#search input{width:42vw;padding:8px 14px}#tabs button{flex:1;padding:8px 10px}#go{width:100%}.bar{flex-wrap:wrap}#seek{order:-1;flex-basis:100%}.bar .check{margin-inline-start:auto}#net figure{padding:8px}.card{padding:18px}}
+
+/* 打印：每张图纸正好一张 A4，1 毫米就是 1 毫米 */
+@page{size:A4 portrait;margin:0}
+@media print{
+html,body{background:#fff}
+body>*{display:none!important}
+#printSheet{display:block!important}
+#printSheet svg{display:block;width:210mm;height:296.9mm;overflow:hidden;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printSheet svg:last-child{break-after:auto}
+}

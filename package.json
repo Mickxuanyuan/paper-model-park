@@ -1,0 +1,16 @@
+{
+  "name": "paper-model-park",
+  "version": "0.1.0",
+  "private": true,
+  "description": "纸模乐园：打印、剪、折、粘的 3D 纸模教程",
+  "scripts": {
+    "test": "node tests/models.cjs && node tests/e2e.cjs",
+    "catalog": "node scripts/catalog.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
