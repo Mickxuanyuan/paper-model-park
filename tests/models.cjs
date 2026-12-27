@@ -1,5 +1,13 @@
 // 几何检查：展开图不重叠、不出界、折起来和立体形状完全一致、白边够大又藏得住、零件贴得牢、不互相穿过、站得稳
-const kits = require('./load.cjs'), { len, sub, dot, cross, unit, PAGE } = Net, only = process.argv[2] && process.argv[2].split(',');
+// 标准尺寸和“做大一点”都查，分成几份同时跑。加编号只查几套：node tests/models.cjs cat,dog
+const { spawn } = require('child_process'), [arg = '', part] = process.argv.slice(2), N = 6;
+if (!arg) {
+  Promise.all(Array.from({ length: N }, (_, i) => new Promise(ok => { let out = ''; const c = spawn(process.execPath, [__filename, '*', String(i)]); c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { out += d; }); c.on('close', code => ok([code, out])); })))
+    .then(r => { const bad = r.some(([c]) => c); r.forEach(([c, o]) => { if (c) console.log(o.trim()); }); console.log(bad ? '几何检查没有通过' : `几何检查全部通过：${r.reduce((n, [, o]) => n + +/(\d+) 份/.exec(o)[1], 0)} 份图纸`); process.exit(bad ? 1 : 0); });
+  return;
+}
+globalThis.window = globalThis; require('../src/data/catalog.js');
+const kits = require('./load.cjs'), { len, sub, dot, cross, unit, PAGE } = Net, only = arg !== '*' && arg.split(',');
 const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const area = q => Math.abs(q.reduce((s, a, i) => { const b = q[(i + 1) % q.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0) / 2);
 const planes = new Map(), hullOf = h => { if (!planes.has(h)) { const uniq = h.filter((p, i) => h.findIndex(q => len(sub(p, q)) < 1e-6) === i), S = Solid.hull(uniq); planes.set(h, { pts: uniq, ns: Object.values(S.faces).map(f => ({ n: Net.normal(f), d: dot(Net.normal(f), f[0]) })), es: Object.values(S.faces).flatMap(f => f.map((a, i) => unit(sub(f[(i + 1) % f.length], a)))).filter((e, i, l) => l.findIndex(o => len(cross(e, o)) < 1e-6) === i) }); } return planes.get(h); };
@@ -12,9 +20,11 @@ function deep(a, b) {
 }
 const depthIn = (p, h) => Math.min(...hullOf(h).ns.map(({ n, d }) => d - dot(p, n)));
 let bad = 0; const stat = {}, seen = new Set();
-for (const def of kits) {
+const jobs = kits.flatMap(k => [[k, 1], ...(PaperCatalog[k.id].big ? [[k, PaperCatalog[k.id].big[0]]] : [])]).filter((_, i) => !part || i % N === +part);
+for (const [base, big] of jobs) {
+  const def = big === 1 ? base : { ...base, scale: (base.scale || 1) * big };
   if (only && !only.includes(def.id)) continue;
-  const err = []; let kit; if (seen.has(def.id)) err.push('编号重复'); seen.add(def.id);
+  const err = []; let kit; const mark = `${def.id}×${big}`; if (seen.has(mark)) err.push('编号重复'); seen.add(mark);
   try { kit = Net.build(def); } catch (e) { console.log('✗', def.id, e.message); bad++; continue; }
   const auto = !!def.solids, shapes = kit.parts.flatMap(p => [...p.faces, ...p.tabs].map(s => ({ name: `${p.name || ''} ${s.id || `白边${s.n}`}`, page: p.page, ...Unfold.shape(s.q) })));
   shapes.forEach((s, i) => {
@@ -52,6 +62,6 @@ for (const def of kits) {
   }
   if (new Set(kit.tabs.map(t => t.n)).size !== kit.tabs.length) err.push('白边编号重复');
   (stat[kit.sheets] = stat[kit.sheets] || []).push(kit.name);
-  if (err.length || only) console.log(err.length ? '✗' : '✓', def.id, def.name, `${kit.sheets} 张，${kit.parts.length} 块，${kit.tabs.length} 条白边`); [...new Set(err)].slice(0, 12).forEach(e => console.log('   ', e)); if (err.length) bad++;
+  if (err.length || only) console.log(err.length ? '✗' : '✓', def.id, def.name, big > 1 ? `放大 ${big} 倍` : '', `${kit.sheets} 张，${kit.parts.length} 块，${kit.tabs.length} 条白边`); [...new Set(err)].slice(0, 12).forEach(e => console.log('   ', e)); if (err.length) bad++;
 }
-console.log(Object.entries(stat).map(([k, v]) => `${k} 张 A4：${v.length} 套`).join('，')); console.log(bad ? `${bad} 个有问题` : `${seen.size} 套，几何检查全部通过`); process.exit(bad ? 1 : 0);
+console.log(Object.entries(stat).map(([k, v]) => `${k} 张 A4：${v.length} 套`).join('，')); console.log(bad ? `${bad} 个有问题` : `${seen.size} 份，几何检查全部通过`); process.exit(bad ? 1 : 0);

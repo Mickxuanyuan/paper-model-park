@@ -1,12 +1,8 @@
 /* 交通工具 */
 (function (root) {
 'use strict';
-const { box, prism, lathe, cone, card, flat, oval, block, K, W, r, o, e, p, l, t, star, heart, grid, bands, stripes, P, M, back, side } = root.Kit || require('./kit.js');
-const A = '交通', wheelArt = (R, c = '#e9e4dc') => ({ F: [o(c, 0, 0, R * 0.55), o(K, 0, 0, R * 0.18)] });
-/* 两边的贴片轮子：xs 是前后位置，z 是车身半宽 */
-const wheels = (R, xs, z, c = 'k', hub, name = '轮子') => [P(`右边的${name}`, flat(oval(R, R, 24)), c, xs.map(x => [x, R, z]), { art: wheelArt(R, hub) }), P(`左边的${name}`, flat(oval(R, R, 24)), c, xs.map(x => [x, R, -z]), { rot: [0, 180, 0], art: wheelArt(R, hub) })];
-const lamps = (dx, y, c = '#fff3b0', q = 3) => [o(c, -dx, y, q), o(c, dx, y, q)], plate = (y, s) => [r(W, 0, y, 18, 6, 1), t(K, 0, y - 1.6, 4.6, s)];
-const wins = (c, n, gap, w, h, y, x = 0) => grid(n, 1, gap, 0, a => [r(c, a, y, w, h, 1.5)], x);
+const { box, prism, lathe, cone, card, flat, oval, block, K, W, r, o, e, p, l, t, star, heart, grid, bands, stripes, P, M, back, side, wheels, lamps, plate, wins } = root.Kit || require('./kit.js');
+const A = '交通';
 
 M('bus', '校车', A, '黄色校车，坐满小朋友', 'a车身#ffc933 b车窗#c4e8fa c腰线#4a3f3b k轮胎#4a3f3b', [
   P('车身', box(96, 40, 40), 'a', [0, 4, 0], { art: { F: [...wins('b', 5, 15, 12, 14, 9, -10), r('b', 38, 0, 12, 30, 1), r('c', -8, -6, 78, 2.4), t('c', -10, -15, 8, '校 车')], B: [...wins('b', 6, 15, 12, 14, 9), r('c', 0, -6, 96, 2.4), t('c', 0, -15, 8, '校 车')], R: [r('b', 0, 8, 32, 16, 2), ...lamps(14, -10), r('c', 0, -10, 14, 6, 1)], L: [r('b', 0, 8, 28, 14, 2), o('#e5484d', -14, -10, 3), o('#e5484d', 14, -10, 3), ...plate(-12, '8888')], U: [r('c', 0, 0, 80, 2), r('c', 0, 12, 80, 2), r('c', 0, -12, 80, 2)] } }),

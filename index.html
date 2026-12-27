@@ -2,52 +2,78 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff8f5">
-<meta name="description" content="纸模乐园：100 套立体纸模，用 A4 纸单面打印，跟着 3D 动画剪、折、粘成立体作品。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf9f0">
+<meta name="description" content="纸模乐园：150 套立体纸模，用 A4 纸单面打印，跟着 3D 动画剪、折、粘成立体作品。">
 <title>纸模乐园 · 打印出来就能做的 3D 纸模</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<!-- 先定下语言，再画页面 -->
+<script src="src/i18n/lang.js"></script>
 </head>
 <body>
-<header><div class="wrap"><a href="#" class="brand"><img src="assets/icon.svg" alt="" width="44" height="44"><span><b>Paper Models</b><small>纸模乐园</small></span></a><label id="search"><span class="hide">搜索作品</span><input type="search" placeholder="搜恐龙、小猫、城堡…" autocomplete="off"></label></div></header>
-<main class="wrap">
+<nav id="nav" aria-label="主菜单" data-label="menu">
+<a class="mascot" href="#" tabindex="-1" aria-hidden="true"><img src="assets/thumbs/cat.webp" alt=""></a>
+<a href="#" data-tab="home"><i class="peach"><img src="assets/thumbs/castle.webp" alt=""></i><span data-t="explore">探索</span></a>
+<a href="#find" data-tab="find"><i class="gold"><img class="full" src="assets/art/search.webp" alt=""></i><span data-t="find">查找</span></a>
+<a href="#me" data-tab="me"><i class="sky"><img src="assets/thumbs/trex.webp" alt=""></i><span data-t="me">我的</span></a>
+<p class="score"><i><img class="full" src="assets/art/star.webp" alt=""></i><span class="doneN"></span></p>
+</nav>
+<main>
 <div id="notice" role="alert" hidden></div>
-<section id="home">
-<h1>今天做个什么纸模？</h1>
-<p class="lead"><b id="total"></b> 套立体纸模，全部用 A4 纸单面打印。挑一个，剪下来，跟着动画折一折、粘一粘。</p>
-<div class="filters"><div id="tags" role="group" aria-label="按分类筛选"></div><div class="row"><div id="sheets" role="group" aria-label="按需要几张 A4 筛选"></div><div id="levels" role="group" aria-label="按难度筛选"></div></div></div>
-<p id="found" role="status"></p>
-<div id="kits"></div>
+
+<section id="home" data-page>
+<header class="head"><i class="gold"><img src="assets/thumbs/cat.webp" alt=""></i><div><h1 data-t="app">纸模乐园</h1><p data-t="slogan">打印、剪开、粘起来</p></div><label class="lang"><img src="assets/art/globe.webp" alt=""><span class="hide" data-t="language">语言</span><select></select></label></header>
+<div id="hero"></div>
+<div id="rows"></div>
 </section>
-<section id="detail" hidden>
-<div class="top"><a class="btn" href="#">← 全部作品</a><div><h1 id="kitName"></h1><p class="lead" id="kitMeta"></p></div></div>
-<div id="tabs" role="group" aria-label="切换备纸和制作"><button data-view="prep"><i>1</i>备纸打印</button><button data-view="make"><i>2</i>跟着动画做</button></div>
-<section id="paper" aria-label="图纸">
-<div><p id="hotText" role="status"></p><div id="net"></div></div>
+
+<section id="find" data-page hidden>
+<header class="head"><i class="gold"><img class="full" src="assets/art/search.webp" alt=""></i><div><h1 data-t="findTitle">找一套来做</h1><p data-t="findNote">按分类、难度、纸张和时间挑。</p></div></header>
+<label id="search"><img src="assets/art/search.webp" alt=""><span class="hide" data-t="searchLabel">搜索作品</span><input type="search" data-hint="search" placeholder="搜恐龙、小猫、城堡…" autocomplete="off"></label>
+<div class="filters"><div id="tags" role="group"></div><div id="levels" role="group"></div><div id="sheets" role="group"></div><div id="times" role="group"></div></div>
+<h2 id="found" role="status"></h2>
+<div id="kits" class="grid"></div>
+</section>
+
+<section id="me" data-page hidden>
+<header class="head"><i class="sky"><img src="assets/thumbs/trex.webp" alt=""></i><div><h1 data-t="me">我的</h1><p data-t="meNote">收藏和进度只存在这台设备上。</p></div><p class="chip"><img src="assets/art/star.webp" alt=""><span class="doneN"></span></p></header>
+<div id="mine"></div>
+<h2 data-t="language">语言</h2><div id="langs" role="group" aria-label="语言" data-label="language"></div>
+<button id="clear" class="quiet" data-t="clear">清空记录</button>
+</section>
+
+<section id="detail" data-page hidden>
+<header class="bar"><button id="back" class="round" aria-label="返回" data-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="kitName"></h1><p id="kitMeta"></p></div><button id="stepsBtn" class="round" aria-expanded="false" aria-controls="rail" aria-label="全部步骤" data-label="steps"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button><button id="like" class="round like"></button></header>
+<div id="rail" role="group" aria-label="全部步骤" data-label="steps" hidden></div>
+<div id="tabs" role="group" aria-label="切换备纸和制作" data-label="views"><button data-view="prep" data-t="prep">备纸打印</button><button data-view="make" data-t="make">跟着动画做</button></div>
+
+<section id="paper" aria-label="图纸" data-label="paper">
+<div class="box desk"><p id="hotText" role="status"></p><div id="net"></div></div>
 <div class="side">
-<div class="need"><b id="needNum"></b><span id="needText"></span></div>
-<button id="print" class="primary big"></button>
-<h2>怎么打印</h2>
-<ol class="how"><li>放 <b>A4 卡纸</b>（160～200 克）。普通打印纸也能做，只是软一些。</li><li>打印设置选 <b>A4、纵向、单面</b>，缩放选 <b>100%</b>（也叫“实际大小”），别选“适合页面”。</li><li id="howMany"></li><li>印好后用尺子量每张纸最下面的线，正好 <b>5 厘米</b> 就能开剪。</li></ol>
-<h3>印成什么样</h3><div class="mode" role="group" aria-label="打印样式"><button data-line="0"><b>彩色</b><small>印出来就有颜色</small></button><button data-line="1"><b>线稿</b><small>省墨，自己涂颜色</small></button></div>
-<h3>换颜色</h3><div id="swatches"></div><button id="shuffle">换一套颜色</button>
-<label class="check"><input type="checkbox" id="numbers" checked>标上粘贴编号</label>
-<h3>线条的意思</h3><ul class="legend"><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#241911" stroke-width="2"/></svg>剪开</li><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#d92f4b" stroke-width="2" stroke-dasharray="8 4"/></svg>往背后折</li><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#2563eb" stroke-width="2" stroke-dasharray="10 3 2 3"/></svg>朝自己折</li><li><svg viewBox="0 0 40 14"><rect x="3" y="1" width="34" height="12" fill="none" stroke="#241911" stroke-dasharray="3 2"/><text x="20" y="10.5" font-size="9" text-anchor="middle">A</text></svg>别的零件粘在这里</li></ul>
-<h3>还要准备</h3><p>圆头剪刀，固体胶或白乳胶。剪小零件和划折痕时，请大人陪着。</p></div>
-<div class="go"><span id="goText"></span><button id="go" class="primary big">纸剪好了，开始做 →</button></div>
+<div class="box note"><i><img id="face" src="assets/thumbs/cat.webp" alt=""></i><div><b id="kitDesc"></b><p id="facts"></p></div></div>
+<div class="box list"><label class="switch" id="bigRow"><span><b data-t="big">做大一点，更好剪、更好粘</b><small id="bigNote"></small></span><input type="checkbox" id="big"></label><label class="switch"><span data-t="lineArt">只印线稿，自己涂色</span><input type="checkbox" id="lineArt"></label><label class="switch"><span data-t="numbers">印上粘贴编号</span><input type="checkbox" id="numbers" checked></label></div>
+<div class="box"><div class="line"><h2 data-t="colors">颜色</h2><button id="shuffle" class="text"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0114-3l2 2M20 3v5h-5M20 15a8 8 0 01-14 3l-2-2M4 21v-5h5"/></svg><span data-t="shuffle">换一套</span></button></div><div id="swatches"></div></div>
+<div class="box"><h2 data-t="how">怎么打印</h2><ol><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ol></div>
+<div class="box"><h2 data-t="lines">线条的意思</h2><ul class="legend"><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#241911" stroke-width="2"/></svg><span data-t="cutLine">剪开</span></li><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#d92f4b" stroke-width="2" stroke-dasharray="8 4"/></svg><span data-t="foldBack">往背后折</span></li><li><svg viewBox="0 0 40 6"><path d="M0 3h40" stroke="#2563eb" stroke-width="2" stroke-dasharray="10 3 2 3"/></svg><span data-t="foldFront">朝自己折</span></li><li><svg viewBox="0 0 40 14"><rect x="3" y="1" width="34" height="12" fill="none" stroke="#241911" stroke-dasharray="3 2"/><text x="20" y="10.5" font-size="9" text-anchor="middle">A</text></svg><span data-t="spot">别的零件粘在这里</span></li></ul><h2 data-t="need">还要准备</h2><p data-t="needText">圆头剪刀，固体胶或白乳胶。剪小零件和划折痕时，请大人陪着。</p></div>
+</div>
+<div class="foot"><button id="print" class="big"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span></span></button><button id="go" class="big primary" data-t="start">开始做</button></div>
 </section>
-<section id="lesson" aria-label="制作步骤" hidden>
-<div class="view"><div class="scene"><canvas id="scene" aria-label="3D 演示，可以拖动旋转"></canvas></div>
-<div class="bar"><button id="play" class="primary">播放</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="动画进度"><label class="check"><input type="checkbox" id="slow">慢放</label><button id="reset">摆正</button></div></div>
-<div class="card"><span id="count"></span><h2 id="stepTitle"></h2><p id="stepText"></p><p id="where"></p>
-<div id="glue"><b>这一步要粘的白边，点数字看位置</b><div id="nums"></div></div>
-<p class="note ok"><b>做好后应该是这样</b><span id="check"></span></p><p class="note tip" id="tipBox"><b>小窍门</b><span id="tip"></span></p>
-<div class="nav"><button id="prev"></button><button id="next" class="primary"></button></div></div>
-<div id="rail" role="group" aria-label="全部步骤"></div>
+
+<section id="lesson" aria-label="制作步骤" data-label="lesson" hidden>
+<div id="progress"><i></i></div>
+<div class="box view"><div class="scene"><canvas id="scene" aria-label="3D 演示，可以拖动旋转" data-label="scene"></canvas></div>
+<div class="play"><button id="play" class="round primary"></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="动画进度" data-label="seek"><label class="slow"><input type="checkbox" id="slow"><span data-t="slow">慢放</span></label><button id="reset" class="round" aria-label="摆正" data-label="reset"><img src="assets/art/reset.webp" alt=""></button></div></div>
+<div class="side"><div><h2 id="stepTitle"></h2><p id="stepText"></p><p id="where"></p></div>
+<div class="box" id="glue"><b data-t="glue">点编号，看它粘在哪里</b><div id="nums"></div></div>
+<div class="box ok"><img src="assets/art/check.webp" alt=""><p><b class="hide" data-t="check">做好后应该是这样</b><span id="check"></span></p></div>
+<div class="box tip" id="tipBox"><b data-t="tip">小窍门</b><p id="tip"></p></div></div>
+<div class="foot"><button id="prev" class="big" data-t="prev">上一步</button><button id="next" class="big primary"></button></div>
 </section>
 </section>
 </main>
+<dialog id="party" aria-labelledby="partyTitle"><img id="partyPic" src="assets/thumbs/cat.webp" alt=""><h2 id="partyTitle" data-t="hooray">做好啦！</h2><p id="partyText"></p><div><button id="again" class="big" data-t="again">再看一遍</button><button id="more" class="big primary" data-t="more">挑下一个</button></div></dialog>
+<dialog id="ask" aria-labelledby="askText"><p id="askText" data-t="clearAsk"></p><div><button id="no" class="big" data-t="no">不了</button><button id="yes" class="big primary" data-t="yes">清空</button></div></dialog>
 <div id="printSheet" aria-hidden="true"></div>
 <!-- 传统脚本，加载顺序不可调整。这样双击 index.html 就能用 -->
 <script src="src/vendor/three.js"></script>
@@ -60,6 +86,7 @@
 <script src="src/data/vehicles.js"></script>
 <script src="src/data/places.js"></script>
 <script src="src/data/things.js"></script>
+<script src="src/data/more.js"></script>
 <script src="src/data/catalog.js"></script>
 <script src="src/core/sheet.js"></script>
 <script src="src/core/viewer.js"></script>

@@ -1,8 +1,8 @@
 /* 美食、生活玩具、节日植物 */
 (function (root) {
 'use strict';
-const { box, prism, lathe, cone, card, flat, oval, starLine, block, K, W, PINK, r, o, e, p, l, t, smile, star, heart, eyes, cheeks, grid, bands, stripes, P, M, back, side } = root.Kit || require('./kit.js');
-const F = '美食', L = '生活和玩具', H = '节日和植物', all = (c, n) => Array.from({ length: n }, (_, i) => c + i).join(' ');
+const { box, prism, lathe, cone, card, flat, oval, starLine, block, K, W, PINK, r, o, e, p, l, t, smile, star, heart, eyes, cheeks, grid, bands, stripes, P, M, back, side, all } = root.Kit || require('./kit.js');
+const F = '美食', L = '生活和玩具', H = '节日和植物';
 const drip = (c, w, y, n = 6) => [r(c, 0, y + 5, w, 10), ...Array.from({ length: n }, (_, i) => { const u = w / n, h = [5, 9, 3, 8, 6, 10][i % 6]; return [r(c, -w / 2 + u * (i + 0.5), y - h / 2, u * 0.72, h, u * 0.3)]; }).flat()];
 const sprinkle = (w, h, n) => grid(n, Math.round(n * h / w), w / n, w / n, (x, y, i) => [r(['#e5594d', '#5aa9e0', '#7cc46f', '#ffd24a', '#b78bd9'][i * 7 % 5], x + (i * 13 % 5) - 2, y + (i * 11 % 5) - 2, i % 2 ? 4.4 : 1.6, i % 2 ? 1.6 : 4.4, 0.8)]);
 

@@ -4,13 +4,15 @@
   "private": true,
   "description": "纸模乐园：打印、剪、折、粘的 3D 纸模教程",
   "scripts": {
-    "test": "node tests/models.cjs && node tests/e2e.cjs",
-    "catalog": "node scripts/catalog.cjs"
+    "test": "node tests/models.cjs && node tests/words.cjs && node tests/e2e.cjs",
+    "catalog": "node scripts/catalog.cjs",
+    "tw": "node scripts/tw.cjs"
   },
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
+    "opencc-js": "^1.4.2",
     "playwright-core": "^1.66.1"
   }
 }

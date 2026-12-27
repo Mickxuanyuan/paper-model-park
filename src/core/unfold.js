@@ -1,7 +1,7 @@
 /* 自动展开和排版：给出立体零件，算出怎么剪开、白边长在哪、折叠顺序、零件粘在哪里、每张 A4 放什么。 */
 (function (root) {
 'use strict';
-const Net = root.Net || require('./net.js'), Solid = root.Solid || require('./solid.js'), { sub, dot, cross, len, unit, normal, near, PAGE } = Net;
+const Net = root.Net || require('./net.js'), Solid = root.Solid || require('./solid.js'), Lang = root.Lang || require('../i18n/lang.js'), { sub, dot, cross, len, unit, normal, near, PAGE } = Net;
 const AREA = { x0: PAGE.margin, x1: PAGE.w - PAGE.margin, y0: PAGE.margin + 12, y1: PAGE.h - PAGE.margin - 12 }, CELL = 2, GAP = 1.5, MINTAB = 3;
 const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const split = q => Net.triangles(q).map(t => t.map(i => q[i]));
@@ -54,9 +54,9 @@ function cuts(S, all) {
   return out;
 }
 /* 给一条边配白边：折进去要正好藏在对面那张纸里，摊平时又不能碰到别的部分 */
-function fitTab(A, i, B, j, used, first) {
+function fitTab(A, i, B, j, used, top) {
   const a = A.q[i], b = A.q[(i + 1) % A.q.length], L = len(sub(b, a)), ma = B.q[j], mb = B.q[(j + 1) % B.q.length], d = unit(sub(mb, ma)), o = [-d[1], d[0]];
-  for (let h = 8; h >= MINTAB; h--) for (const c of [1.25, 0.7, 1.5, 2, 0.4, 3]) {
+  for (let h = top; h >= MINTAB; h--) for (const c of [1.25, 0.7, 1.5, 2, 0.4, 3]) {
     const k = h * c; if (L - 2 * k < Math.max(1.8, L * 0.2)) continue;
     const e = 0.4, far = [[k, h], [L - k, h]].map(([x, y]) => [ma[0] + d[0] * x + o[0] * y, ma[1] + d[1] * x + o[1] * y]), low = [[k * 0.1 + e, 0.1], [L - k * 0.1 - e, 0.1]].map(([x, y]) => [ma[0] + d[0] * x + o[0] * y, ma[1] + d[1] * x + o[1] * y]);
     if (!far.every(p => inside(p, B.q)) || !low.every(p => inside(p, B.q)) || B.q.some(p => inside(p, [low[0], low[1], far[1], far[0]]))) continue;
@@ -65,7 +65,9 @@ function fitTab(A, i, B, j, used, first) {
   }
   return null;
 }
-function unfold(S, world) {
+/* 折边越宽越好粘：先按 10 毫米试，排不下再试 8 毫米 */
+const unfold = (S, world) => cutOpen(S, world, 10) || cutOpen(S, world, 8);
+function cutOpen(S, world, top) {
   const ids = Object.keys(S.faces), all = edges(world), down = ids.map(id => [normal(world[id])[1], Math.min(...world[id].map(p => p[1])), id]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
   if (S.tree) return { root: S.root, tree: S.tree, tabs: [] };
   let best = null; const why = {}, no = k => { why[k] = (why[k] || 0) + 1; };
@@ -80,12 +82,12 @@ function unfold(S, world) {
     for (const e of all.filter(e => !hinge(e))) {
       /* 盖子上的白边最后塞进去，最好粘 */
       const two = caps.has(e[0]) ? e : [e[1], e[0]]; let got = null;
-      for (const [o, m] of [two, [two[1], two[0]]]) { const A = P.by[o], B = P.by[m], [i, j] = Net.shared(A.p, B.p), t = fitTab(A, i, B, j, used); if (t && (!got || t.h > got.h + 1.5)) got = { ...t, o, m }; }
+      for (const [o, m] of [two, [two[1], two[0]]]) { const A = P.by[o], B = P.by[m], [i, j] = Net.shared(A.p, B.p), t = fitTab(A, i, B, j, used, top); if (t && (!got || t.h > got.h + 1.5)) got = { ...t, o, m }; }
       if (!got) { ok = false; no(e.join()); break; }
-      used.push(got.t); tabs.push([got.o, got.m, 0, [got.h, got.k]]); score += (8 - got.h) * 60;
+      used.push(got.t); tabs.push([got.o, got.m, 0, [got.h, got.k]]); /* 窄折边很难粘，宁可多用点纸 */ score += (top - got.h) * 60 + Math.max(0, 7 - got.h) * 1500;
     }
     if (!ok || (best && score > best.score)) continue;
-    const b2 = bounds(used.flatMap(f => f.q)); if (Math.max(b2[2] - b2[0], b2[3] - b2[1]) > AREA.y1 - AREA.y0 || Math.min(b2[2] - b2[0], b2[3] - b2[1]) > AREA.x1 - AREA.x0) continue;
+    const b2 = bounds(used.flatMap(f => f.q)); if (Math.max(b2[2] - b2[0], b2[3] - b2[1]) > AREA.y1 - AREA.y0 - 6 || Math.min(b2[2] - b2[0], b2[3] - b2[1]) > AREA.x1 - AREA.x0 - 1) continue;
     best = { score, root: down, tree, tabs };
   }
   if (!best && root.WHY) console.log(root.WHY = why);
@@ -142,7 +144,7 @@ function pack(items) {
       if (!best) { if (k > pages.length + 1 || !pages[k].some(v => v)) throw new Error(`「${it.name}」放不进一张 A4`); continue; }
       const { p, m } = best; m.cells.forEach(([a, b]) => { if (p[0] + a < NX && p[1] + b < NY) pages[k][(p[1] + b) * NX + p[0] + a] = 1; });
       const x = AREA.x0 + p[0] * CELL + 0.5, y = AREA.y1 - p[1] * CELL - 0.5;
-      it.def.page = k; it.def.rot = m.rot; it.def.at = [x + m.w / 2, y - m.h / 2]; it.def.tag = { x, y: y - m.h - 3.8 }; done = true;
+      it.def.page = k; it.def.rot = m.rot; it.def.at = [x + m.w / 2, y - m.h / 2]; it.def.tag = { x, y: y - m.h - 3.8, w: it.label }; done = true;
     }
   }
 }
@@ -181,40 +183,38 @@ function plan(kit) {
       it.def = def; items.push(it);
     });
   });
-  const labels = items.map(it => kit.solids[it.g].name.length * 3.3 + 16);
+  const labels = items.map(it => (kit.solids[it.g].key || kit.solids[it.g].name).length * 3.3 + 21);
   const cache = {};
   pack(items.map((it, i) => {
     const key = it.g + '|' + it.flip;
     if (!cache[key]) cache[key] = [0, 90, 180, 270].map(rot => { const P = Net.buildPart({ ...it.def, rot, at: [0, 0] }, 0); return { ...mask(P, labels[i]), rot }; }).filter(m => m.w <= AREA.x1 - AREA.x0 - 1 && m.h <= AREA.y1 - AREA.y0 - 6);
     if (!cache[key].length) throw new Error(`「${it.def.name}」比一张 A4 还大`);
-    return { name: it.def.name, def: it.def, size: cache[key][0].w * cache[key][0].h, masks: cache[key] };
+    return { name: it.def.name, label: labels[i], def: it.def, size: cache[key][0].w * cache[key][0].h, masks: cache[key] };
   }));
   return { ...kit, parts: items.map(i => i.def), groups };
 }
 
-/* 由零件和白边编号写出每一步的说明 */
-const CUT = n => ({ title: '打印，剪下来', text: `用厚一点的纸，按 100% 大小打印${n > 1 ? `这 ${n} 张图纸` : ''}。沿最外圈的实线剪，白色的粘贴边要留着，别剪掉。`, check: '每一块纸片都剪好了，白边都还在。', tip: '先剪大块，再剪细节。同一步要用的零件放在一起，就不会弄混。' });
-const CREASE = { title: '压好折痕，翻到背面', text: '红色虚线往背后折，蓝色点划线朝自己折。每一条都折一下再打开，然后把有图案的一面朝下放。', check: '纸会自己微微翘起来，粘的时候就很听话。', tip: '请大人用尺子和没水的圆珠笔先沿线划一遍，折出来特别直。' };
-const span = ns => !ns.length ? '' : ns.length === 1 ? `${ns[0]} 号` : `${ns[0]}～${ns[ns.length - 1]} 号`;
+/* 由零件和白边编号写出每一步的说明。句子都在 i18n/lang.js 里，换语言只换句子 */
 function words(kit) {
-  const steps = [CUT(kit.sheets), CREASE], glue = s => span(kit.tabs.filter(t => t.step === s).map(t => t.n));
+  const T = Lang.step, steps = Lang.opening(kit.sheets), glue = s => { const n = kit.tabs.filter(t => t.step === s).map(t => t.n); return !n.length ? '' : n.length === 1 ? T('tab', { a: n[0] }) : T('tabs', { a: n[0], b: n[n.length - 1] }); };
+  const add = (title, text, check, tip) => steps.push({ title, text, check, tip });
   kit.groups.forEach((g, i) => {
-    const n = g.count > 1 ? `（${g.count} 个）` : '', it = `「${g.name}」${n}`;
+    const name = g.name, it = T(g.count > 1 ? 'itN' : 'it', { name, n: g.count });
     if (g.two) {
-      const a = glue(g.from), b = glue(g.to), wall = g.kind === 'prism';
-      steps.push({ title: wall ? `立起${g.name}的两面` : `立起${g.name}的四周`, text: `${wall ? `找到${it}。先把前后两个大面立起来，长条先留着不管。` : `找到${it}。底面朝下放平，把四周立起来围成一圈。`}${a ? `粘好 ${a}白边。` : '这一步先不涂胶。'}`, check: wall ? '两个大面面对面站着。' : '四周围成一圈，上面还开着。', tip: '胶涂在白边有编号的那一面。粘好后数十下再松手。' });
-      steps.push({ title: `封好${g.name}`, text: `${wall ? '把长条沿着边一段一段绕过来' : '把剩下的盖子合上'}，粘好 ${b}白边。`, check: `${g.name}封得严严实实，看不到里面。`, tip: wall ? '一次只粘一段，粘稳了再粘下一段。' : '最后一面不好按，可以从缝里伸进一支铅笔顶住白边。' });
+      const a = glue(g.from), tabs = glue(g.to), wall = g.kind === 'prism';
+      add(T(wall ? 'wallT' : 'ringT', { name }), T(wall ? 'wallX' : 'ringX', { it, glue: a ? T('glue', { tabs: a }) : T('noglue') }), T(wall ? 'wallC' : 'ringC'), T('upP'));
+      add(T('closeT', { name }), T(wall ? 'wrapX' : 'lidX', { tabs }), T('closeC', { name }), T(wall ? 'wrapP' : 'lidP'));
     } else {
-      const a = glue(g.from), on = g.on.map(([o, s]) => `「${o}」${s}`).join('、'), each = g.count > 1 ? '分别' : '';
-      const how = g.kind === 'flat' ? `剪好${it}，背面涂满胶` : g.kind === 'card' ? `把${it}沿中线往背后对折，里面涂满胶，粘成两面都有颜色的硬片` : `把${it}折起来，粘好 ${a}白边`;
-      steps.push({ title: i ? `${g.kind === 'flat' ? '贴' : '装'}上${g.name}` : `做好${g.name}`, text: i ? `${how}。再${each}粘到${on}，对准写着 ${g.letter} 的虚线框。` : how + '。', check: i ? `${g.name}稳稳地粘在${on}。` : `${g.name}做好了。`, tip: g.count > 2 ? `${g.count} 个都一样，可以分给大家一起做。` : '' });
+      const on = g.on.map(([o, s]) => T('on', { name: o, side: T(s) })).join(T('and')), how = T(g.kind === 'flat' ? 'flat' : g.kind === 'card' ? 'card' : 'fold', { it, tabs: glue(g.from) });
+      add(T(i ? g.kind === 'flat' ? 'stickT' : 'addT' : 'makeT', { name }), T(i ? g.count > 1 ? 'putN' : 'put' : 'one', { how, on, l: g.letter }), T(i ? 'addC' : 'makeC', { name, on }), g.count > 2 ? T('same', { n: g.count }) : '');
     }
     if (g.say) steps[steps.length - 1].tip = g.say;
   });
-  const end = steps[steps.length - 1]; end.title += '，完成！'; if (kit.done) end.check = kit.done;
+  const end = steps[steps.length - 1]; end.title = T('end', { title: end.title }); if (kit.done) end.check = kit.done;
   const all = kit.parts.flatMap(p => p.faces.flatMap(f => f.p)), d = [0, 1, 2].map(k => Math.max(...all.map(p => p[k])) - Math.min(...all.map(p => p[k])));
-  const work = kit.tabs.length + kit.parts.length * 2;
-  return { ...kit, steps, size: `${d.map(v => Math.max(1, Math.round(v / 10))).join('×')} 厘米`, minutes: Math.max(10, Math.round((8 + work * 0.9) / 5) * 5), level: work <= 18 ? 1 : work <= 45 ? 2 : work <= 80 ? 3 : 4 };
+  /* 窄折边难粘，多算一份工夫 */
+  const work = kit.tabs.length + kit.parts.length * 2 + kit.tabs.filter(t => t.h < 6).length;
+  return { ...kit, steps, size: T('cm', { s: d.map(v => Math.max(1, Math.round(v / 10))).join('×') }), minutes: Math.max(10, Math.round((8 + work * 0.9) / 5) * 5), level: work <= 18 ? 1 : work <= 45 ? 2 : work <= 80 ? 3 : 4 };
 }
 root.Unfold = { plan, words, touch, hit, shape, AREA };
 if (typeof module !== 'undefined') module.exports = root.Unfold;

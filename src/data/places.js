@@ -1,12 +1,9 @@
 /* 建筑和数学立体 */
 (function (root) {
 'use strict';
-const { box, prism, lathe, cone, hull, card, flat, oval, starLine, block, K, W, PINK, r, o, e, p, l, t, star, heart, smile, eyes, grid, bands, stripes, P, M, back, side } = root.Kit || require('./kit.js');
+const { box, prism, lathe, cone, hull, card, flat, oval, starLine, block, K, W, PINK, r, o, e, p, l, t, star, heart, smile, eyes, grid, bands, stripes, P, M, back, side, win, arch, tiles } = root.Kit || require('./kit.js');
 const A = '建筑', X = '数学';
 const brick = (c, w, h, a = 10, b = 6) => Array.from({ length: Math.ceil(h / b) }, (_, j) => Array.from({ length: Math.ceil(w / a) + 1 }, (_, i) => r(c, -w / 2 + i * a + (j % 2 ? a / 2 : 0), -h / 2 + j * b + b / 2, a - 1.4, b - 1.4, 0.8))).flat();
-const tiles = (w, h) => grid(Math.ceil(w / 9) + 1, Math.ceil(h / 7), 9, 7, (x, y, i) => [{ s: 'smile', c: 'shade', x, y, w: 9 }]);
-const win = (x, y, w = 9, h = 11, c = 'g') => [r(c, x, y, w, h, 1), l(W, 1, [x, y - h / 2], [x, y + h / 2]), l(W, 1, [x - w / 2, y], [x + w / 2, y])];
-const arch = (c, x, y, w, h) => [r(c, x, y + h / 2 - w / 4, w, h - w / 2), o(c, x, y + h - w / 2, w / 2)];
 const crown = (n, w, h) => { const out = [], u = w / (2 * n - 1); for (let i = 0; i < n; i++) { const x = -w / 2 + 2 * i * u; out.push([x + 0.001 * i, h], [x + u, h]); if (i < n - 1) out.push([x + u, h * 0.45], [x + 2 * u, h * 0.45]); } return [[-w / 2, -8], [w / 2, -8], ...out.reverse()]; };
 
 M('castle', '城堡', A, '两座尖塔守着大门', 'a城墙#e9dcc6 b屋顶#5b7fd0 c城门#8a5a3c g窗户#ffd873 d旗子#e5484d', [
